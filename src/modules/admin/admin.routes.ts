@@ -23,4 +23,14 @@ router.patch(
   UserController.updateUserStatus
 );
 
+
+/* update user role route */
+router.patch(
+  "/update-role",
+  authMiddleware.auth(UserRole.ADMIN),
+  validatedSchema(UserValidation.updateRoleSchema),
+  UserController.updateUserRole
+);
+
+
 export const AdminRoutes = router;

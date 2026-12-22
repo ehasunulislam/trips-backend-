@@ -5,7 +5,10 @@ const updateStatusSchema = z.object({
   status: z.enum(["ACTIVE", "BLOCKED", "PENDING"]), // আপনার Prisma UserStatus অনুযায়ী
 });
 
+
+
 const updateRoleSchema = z.object({
+  user_email: z.string().email("Invalid email address"),
   role: z.enum(["ADMIN", "DRIVER", "PASSENGER"]),
 });
 

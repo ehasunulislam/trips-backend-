@@ -38,8 +38,21 @@ const updateUserStatus = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+/* update user role functionality */ 
+const updateUserRole = catchAsync(async (req: Request, res: Response) => {
+  const result = await UserService.updateUserRole(req.body);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: `User role updated to ${req.body.role}`,
+    data: result,
+  });
+});
+
 export const UserController = {
   getAllUsers,
   updateUserStatus,
-//   updateUserRole,
+  updateUserRole,
 };

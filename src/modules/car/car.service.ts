@@ -1,5 +1,5 @@
 import httpStatus from "http-status";
-import { ICarFilterQuery, ICreateCarPayload, IUpdateDriverProfile } from "./car.interface";
+import { ICarFilterQuery, ICreateCarPayload, IUpdateCarPayload, IUpdateDriverProfile } from "./car.interface";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/AppError";
 import { UserRole, UserStatus } from "../../../generated/prisma/enums";
@@ -204,11 +204,37 @@ const getMyCars = async (userEmail: string) => {
 };
 
 
+/* owner can update the car details fucntioanlity */
+const updateCar = async ( carId: string, user: { email: string; role: UserRole }, payload: IUpdateCarPayload) => {
+  const car = await prisma.car.findUnique({
+    where: { id: carId },
+    include: {
+      owner: {
+        select: { email: true },
+      },
+    },
+  });
+
+  if (!car) {
+    throw new AppError(httpStatus.NOT_FOUND, "Car not found");
+  }
+
+  if (user.role !== UserRole.ADMIN && car.owner.email.toLowerCase() !== user.email.trim().toLowerCase()) {
+    throw new AppError(httpStatus.FORBIDDEN, "You are not authorized to update this car");
+  }
+
+  return await prisma.car.update({
+    where: { id: carId },
+    data: payload,
+  });
+};
+
 
 export const CarService = {
   upsertDriverProfile,
   createCar,
   getAllCars,
   getSingleCar,
-  getMyCars
+  getMyCars,
+  updateCar
 };

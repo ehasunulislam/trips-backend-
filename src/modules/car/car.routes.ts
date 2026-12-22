@@ -36,6 +36,15 @@ router.get(
 );
 
 
+/* owner can update the car details route */
+router.patch(
+  "/:id",
+  authMiddleware.auth(UserRole.DRIVER, UserRole.ADMIN),
+  validatedSchema(CarValidation.updateCarSchema),
+  CarController.updateCar
+);
+
+
 /* signle car route */
 router.get("/:id", CarController.getSingleCar);
 

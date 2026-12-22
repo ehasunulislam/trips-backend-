@@ -72,6 +72,16 @@ const getMyCars = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* owner can update the car details fucntioanlity */
+const updateCar = catchAsync(async (req: Request, res: Response) => {
+  const result = await CarService.updateCar(req.params.id as string, req.user!, req.body);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Car updated successfully",
+    data: result,
+  });
+});
 
 
 
@@ -80,5 +90,6 @@ export const CarController = {
   createCar,
   getAllCars,
   getSingleCar,
-  getMyCars
+  getMyCars,
+  updateCar
 };

@@ -1,8 +1,7 @@
 export interface IRegisterUser {
   name: string;
   email: string;
-  role: string;
-  emailVerified: boolean;
+  role?: "PASSENGER" | "DRIVER";
   password: string;
   confirmPassword: string;
 }

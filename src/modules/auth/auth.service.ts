@@ -6,46 +6,41 @@ import configur from "../../config/configur";
 
 /* Register functionality */
 const registerUser = async (payload: IRegisterUser) => {
-  const { name, email, role, emailVerified, password, confirmPassword } = payload;
+  const { name, email, role = "PASSENGER", password, confirmPassword } = payload;
 
-  // Check password match
   if (password !== confirmPassword) {
     throw new Error("Password and confirm password do not match");
   }
 
-  // Check existing user
   const existingUser = await prisma.user.findUnique({
-    where: {
-      email,
-    },
+    where: { email },
   });
 
   if (existingUser) {
     throw new Error("Email already exists");
   }
 
-  // Hash password
   const hashedPassword = await bcrypt.hash(password, 12);
 
-  if(emailVerified === false) {
-    throw new Error("email is unverified. Contact the authority")
-  }
+  // if the user is driver -> PENDING, passenger -> ACTIVE
+  const initialStatus = role === "DRIVER" ? "PENDING" : "ACTIVE";
 
-  // Create user
   const user = await prisma.user.create({
     data: {
       name,
       email,
       password: hashedPassword,
+      role,
+      status: initialStatus,
       emailVerified: false,
-      needPasswordChage: true,
+      needPasswordChage: false,
     },
     select: {
       id: true,
       name: true,
       email: true,
-      emailVerified: true,
-      needPasswordChage: true,
+      role: true,
+      status: true,
       createdAt: true,
       updatedAt: true,
     },

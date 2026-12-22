@@ -1,13 +1,12 @@
 model User {
-  id                String   @id @default(uuid())
+  id                String     @id @default(uuid())
   name              String
-  email             String   @unique
-  emailVerified     Boolean  @default(false)
-  password          String?
-  needPasswordChage Boolean  @default(true)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@map("users")
+  email             String     @unique
+  password          String?    
+  role              UserRole       @default(PASSENGER)
+  status            UserStatus @default(ACTIVE)
+  emailVerified     Boolean    @default(false)
+  needPasswordChage Boolean    @default(false)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
 }

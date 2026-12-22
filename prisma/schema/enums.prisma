@@ -1,10 +1,11 @@
 enum UserRole {
-  SuperAdmin
-  Admin
-  User
+  ADMIN
+  DRIVER
+  PASSENGER
 }
 
 enum UserStatus {
-  Active
-  Blocked
+  ACTIVE
+  PENDING
+  BLOCKED
 }

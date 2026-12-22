@@ -19,7 +19,7 @@ const registerUser = catchAsync(async (req: Request, res: Response, next: NextFu
 
 
 /* match the OTP and save the data in storage */ 
-const verifyEmail = catchAsync(async (req: Request, res: Response) => {
+const verifyEmail = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const result = await AuthService.verificationUser(req.body);
   const { accessToken, refreshToken, user } = result;
 
@@ -49,7 +49,7 @@ const verifyEmail = catchAsync(async (req: Request, res: Response) => {
 
 
 /* login functionality */
-const loginUser = catchAsync(async (req: Request, res: Response) => {
+const loginUser = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const result = await AuthService.loginUser(req.body);
   const { accessToken, refreshToken, user } = result;
 
@@ -79,7 +79,7 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
 
 
 /* forgot password OTP functionality */
-const forgotPassword = catchAsync(async (req: Request, res: Response) => {
+const forgotPassword = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const result = await AuthService.forgotPassword(req.body.email);
 
   sendResponse(res, {
@@ -92,7 +92,7 @@ const forgotPassword = catchAsync(async (req: Request, res: Response) => {
 
 
 /* match the otp for the reset password functionality */  
-const verifyForgotPasswordOtp = catchAsync(async (req: Request, res: Response) => {
+const verifyForgotPasswordOtp = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const result = await AuthService.verifyForgotPasswordOtp(req.body);
 
   sendResponse(res, {
@@ -105,7 +105,7 @@ const verifyForgotPasswordOtp = catchAsync(async (req: Request, res: Response) =
 
 
 /* Reset Password  functionality */
-const resetPassword = catchAsync(async (req: Request, res: Response) => {
+const resetPassword = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
   const result = await AuthService.resetPass(req.body);
 
   sendResponse(res, {
@@ -116,11 +116,44 @@ const resetPassword = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+/* Google Login Functionality */
+const googleLogin = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  const result = await AuthService.googleLogin(req.body.idToken);
+  const { accessToken, refreshToken, user } = result;
+
+  res.cookie("aToken", accessToken, {
+    httpOnly: true,
+    secure: configur.node_env === "production",
+    sameSite: configur.node_env === "production" ? "none" : "lax",
+  });
+
+  res.cookie("rToken", refreshToken, {
+    httpOnly: true,
+    secure: configur.node_env === "production",
+    sameSite: "lax",
+  });
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Google login successful",
+    data: {
+      accessToken,
+      refreshToken,
+      user,
+    },
+  });
+});
+
+
+
 export const AuthController = {
   registerUser,
   verifyEmail,
   loginUser,
   forgotPassword,
   verifyForgotPasswordOtp,
-  resetPassword
+  resetPassword,
+  googleLogin
 };

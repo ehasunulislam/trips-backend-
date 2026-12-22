@@ -12,6 +12,7 @@ import path from "path";
 import ejs from "ejs";
 import { jwtUtils } from '../../utils/jwtUtils';
 import crypto from "crypto";
+import { OAuth2Client } from "google-auth-library";
 
 
 /* Register functionality with and reids sending OTP */
@@ -354,11 +355,90 @@ const resetPass = async(payload: IResetPassword) => {
   };
 }
 
+
+/* Google login */
+const googleClient = new OAuth2Client(configur.google_client_id);
+
+const googleLogin = async (idToken: string) => {
+  // Google ID Token verify
+  const ticket = await googleClient.verifyIdToken({
+    idToken,
+    audience: configur.google_client_id,
+  });
+
+  const payload = ticket.getPayload();
+
+  if (!payload || !payload.email) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Invalid Google token");
+  }
+
+  const email = payload.email.trim().toLowerCase();
+  const name = payload.name || email.split("@")[0];
+
+
+  let user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+
+  if (!user) {
+    user = await prisma.user.create({
+      data: {
+        name,
+        email,
+        password: null, 
+        role: UserRole.PASSENGER,
+        status: UserStatus.ACTIVE,
+        emailVerified: true,
+        needPasswordChage: false,
+      },
+    });
+  } else {
+    if (user.status === UserStatus.BLOCKED) {
+      throw new AppError(httpStatus.FORBIDDEN, "Your account is blocked. Please contact support.");
+    }
+  }
+
+  const jwtPayload = {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
+
+  const accessToken = jwtUtils.createToken(
+    jwtPayload,
+    configur.jwt_access_secret,
+    configur.jwt_access_expires_in as SignOptions
+  );
+
+  const refreshToken = jwtUtils.createToken(
+    jwtPayload,
+    configur.jwt_refresh_secret,
+    configur.jwt_refresh_expires_in as SignOptions
+  );
+
+  return {
+    accessToken,
+    refreshToken,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      emailVerified: user.emailVerified,
+    },
+  };
+};
+
+
 export const AuthService = {
   registerUser,
   verificationUser,
   loginUser,
   forgotPassword,
   verifyForgotPasswordOtp,
-  resetPass
+  resetPass,
+  googleLogin
 };

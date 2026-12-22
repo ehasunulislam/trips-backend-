@@ -27,15 +27,18 @@ const loginValidationSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+/* forgot password schema */
 const forgotPasswordSchema = z.object({
   email: z.string().email("Invalid email address"),
 });
 
+/* verify forgot password OTP schema */
 const verifyForgotOtpSchema = z.object({
   email: z.string().email("Invalid email address"),
   otp: z.string().length(6, "OTP must be 6 digits"),
 });
 
+/* reset password schema */
 const resetPasswordSchema = z
   .object({
     email: z.string().email("Invalid email address"),
@@ -47,11 +50,18 @@ const resetPasswordSchema = z
     path: ["confirmPassword"],
   });
 
+/* Google login schema */
+const googleLoginSchema = z.object({
+  idToken: z.string().min(1, "Google ID token is required"),
+});
+
+
 export const AuthValidation = {
   registerValidationSchema,
   verifyOtpValidationSchema,
   loginValidationSchema,
   forgotPasswordSchema,
   verifyForgotOtpSchema,
-  resetPasswordSchema
+  resetPasswordSchema,
+  googleLoginSchema
 };

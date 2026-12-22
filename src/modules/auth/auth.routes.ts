@@ -47,4 +47,11 @@ router.post(
   AuthController.resetPassword
 );
 
+/* Google Login */
+router.post(
+  "/google-login",
+  validatedSchema(AuthValidation.googleLoginSchema),
+  AuthController.googleLogin
+);
+
 export const AuthRoutes = router;

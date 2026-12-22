@@ -25,4 +25,6 @@ export default {
     smtp_user: process.env.SMTP_USER!,
 	smtp_pass: process.env.SMTP_PASS!,
 	email_sender: process.env.EMAIL_SERNDER!,
+
+	google_client_id: process.env.GOOGL_E_CLIENT_ID!,
 }

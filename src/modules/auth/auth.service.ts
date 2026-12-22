@@ -92,7 +92,7 @@ const verificationUser = async (payload: IVerifiedEmail) => {
     throw new AppError(httpStatus.BAD_REQUEST, "OTP not matched");
   }
 
-  
+
   const userRegisterKey = `user-register-key:${email}`;
   const registerData = await redisClient.get(userRegisterKey);
 
@@ -173,64 +173,74 @@ const verificationUser = async (payload: IVerifiedEmail) => {
 };
 
 
-
 /* Login functionality */
 const loginUser = async (payload: ILoginUser) => {
-  const { email, password } = payload;
+  const email = payload.email.trim().toLowerCase();
+  const { password } = payload;
 
-  // Check if user exists
   const existingUser = await prisma.user.findUnique({
-    where: {
-      email,
-    },
+    where: { email },
   });
 
   if (!existingUser) {
-    throw new Error("User does not exist");
+    throw new AppError(httpStatus.NOT_FOUND, "User does not exist");
   }
 
-  // Check if email is verified
+  if (existingUser.status === UserStatus.BLOCKED) {
+    throw new AppError(httpStatus.FORBIDDEN, "Your account is blocked. Please contact support.");
+  }
+
   if (!existingUser.emailVerified) {
-    throw new Error("Email is unverified. Contact the authority");
+    throw new AppError(httpStatus.BAD_REQUEST, "Email is unverified. Please verify your email.");
   }
 
-  // Compare password
   if (!existingUser.password) {
-    throw new Error("Password is not set for this user");
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "This account was registered using Google. Please sign in with Google."
+    );
   }
 
   const isPasswordValid = await bcrypt.compare(password, existingUser.password);
 
   if (!isPasswordValid) {
-    throw new Error("Invalid password");
+    throw new AppError(httpStatus.UNAUTHORIZED, "Invalid password");
   }
 
-  // Generate JWT Access Token
   const jwtPayload = {
     id: existingUser.id,
+    name: existingUser.name,
     email: existingUser.email,
+    role: existingUser.role,
+    status: existingUser.status,
   };
 
-  const accessToken = jwt.sign(
+  const accessToken = jwtUtils.createToken(
     jwtPayload,
-    configur.jwt_access_secret as Secret,
-    { expiresIn: configur.jwt_access_expires_in } as SignOptions
+    configur.jwt_access_secret,
+    configur.jwt_access_expires_in as SignOptions
   );
 
-  // 5. Return token and safe user data (excluding password)
+  const refreshToken = jwtUtils.createToken(
+    jwtPayload,
+    configur.jwt_refresh_secret,
+    configur.jwt_refresh_expires_in as SignOptions
+  );
+
   return {
     accessToken,
+    refreshToken,
     user: {
       id: existingUser.id,
       name: existingUser.name,
       email: existingUser.email,
+      role: existingUser.role,
+      status: existingUser.status,
       emailVerified: existingUser.emailVerified,
       needPasswordChage: existingUser.needPasswordChage,
     },
   };
 };
-
-
 
 
 export const AuthService = {

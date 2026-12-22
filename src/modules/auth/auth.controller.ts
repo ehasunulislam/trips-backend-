@@ -49,20 +49,34 @@ const verifyEmail = catchAsync(async (req: Request, res: Response) => {
 
 
 /* login functionality */
-const loginUser = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const result = await AuthService.loginUser(req.body);
+const loginUser = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthService.loginUser(req.body);
+  const { accessToken, refreshToken, user } = result;
 
-    sendResponse(res, {
-      statusCode: 200,
-      success: true,
-      message: "User logged in successfully",
-      data: result,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
+  res.cookie("aToken", accessToken, {
+    httpOnly: true,
+    secure: configur.node_env === "production",
+    sameSite: configur.node_env === "production" ? "none" : "lax",
+  });
+
+  res.cookie("rToken", refreshToken, {
+    httpOnly: true,
+    secure: configur.node_env === "production",
+    sameSite: configur.node_env === "production" ? "none" : "lax",
+  });
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "User logged in successfully",
+    data: {
+      accessToken,
+      refreshToken,
+      user,
+    },
+  });
+});
+
 
 export const AuthController = {
   registerUser,

@@ -2,6 +2,8 @@ import { Router } from "express";
 import { authMiddleware } from "../middleware/auth.middleware";
 import { UserRole } from "../../../generated/prisma/enums";
 import { UserController } from "./admin.controller";
+import { validatedSchema } from "../middleware/validateSchema";
+import { UserValidation } from "./admin.validation";
 
 const router = Router();
 
@@ -12,12 +14,13 @@ router.get(
   UserController.getAllUsers
 );
 
-/* get my profile route */
-router.get(
-  "/me",
-  authMiddleware.auth(UserRole.ADMIN, UserRole.DRIVER, UserRole.PASSENGER),
-  UserController.getMyProfile
-);
 
+/* status controlled route */
+router.patch(
+  "/status",
+  authMiddleware.auth(UserRole.ADMIN),
+  validatedSchema(UserValidation.updateStatusSchema),
+  UserController.updateUserStatus
+);
 
 export const AdminRoutes = router;

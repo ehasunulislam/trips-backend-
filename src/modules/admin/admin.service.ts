@@ -2,6 +2,7 @@ import httpStatus from "http-status";
 import { UserRole, UserStatus } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/AppError";
+import { IStatusControll } from "./admin.interface";
 
 /* get all users functionality */
 const getAllUsers = async (query: { role?: UserRole; status?: UserStatus }) => {
@@ -35,33 +36,36 @@ const getAllUsers = async (query: { role?: UserRole; status?: UserStatus }) => {
 };
 
 
-/* get my profile */
-const getMyProfile = async (userId: string) => {
+/* status controlled functionality */
+const updateUserStatus = async (payload: IStatusControll) => {
+  const email = payload.email.trim().toLowerCase();
+  const { status } = payload
+
   const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      role: true,
-      status: true,
-      emailVerified: true,
-      createdAt: true,
-      updatedAt: true,
-    },
+    where: { email },
   });
 
   if (!user) {
     throw new AppError(httpStatus.NOT_FOUND, "User not found");
   }
 
-  return user;
-};
+  const updatedUser = await prisma.user.update({
+    where: { email },
+    data: { status },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      status: true,
+    },
+  });
 
+  return updatedUser;
+};
 
 export const UserService = {
   getAllUsers,
-  getMyProfile,
-//   updateUserStatus,
+  updateUserStatus,
 //   updateUserRole,
 };

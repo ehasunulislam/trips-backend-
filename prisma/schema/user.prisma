@@ -1,12 +1,18 @@
 model User {
-  id                String     @id @default(uuid())
+  id                String         @id @default(uuid())
   name              String
-  email             String     @unique
-  password          String?    
+  email             String         @unique
+  password          String?
   role              UserRole       @default(PASSENGER)
-  status            UserStatus @default(ACTIVE)
-  emailVerified     Boolean    @default(false)
-  needPasswordChage Boolean    @default(false)
-  createdAt         DateTime   @default(now())
-  updatedAt         DateTime   @updatedAt
+  status            UserStatus     @default(ACTIVE)
+  emailVerified     Boolean        @default(false)
+  needPasswordChage Boolean        @default(false)
+
+  // Relations
+  driverProfile     DriverProfile?
+  cars              Car[]
+  passengerBookings Booking[]      @relation("PassengerBookings")
+
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 }

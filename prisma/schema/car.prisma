@@ -1,0 +1,21 @@
+model Car {
+  id          String    @id @default(uuid())
+  name        String
+  brand       String
+  model       String
+  carNumber   String    @unique
+  color       String
+  frontImage  String
+  pricePerDay Float
+  seats       Int       @default(4)
+  location    String
+  status      CarStatus @default(AVAILABLE)
+
+  ownerId     String
+  owner       User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  bookings    Booking[]
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}

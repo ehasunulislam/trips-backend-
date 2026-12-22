@@ -9,3 +9,22 @@ enum UserStatus {
   PENDING
   BLOCKED
 }
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum CarStatus {
+  AVAILABLE
+  UNAVAILABLE
+}
+
+enum BookingStatus {
+  PENDING
+  PAID
+  APPROVED
+  COMPLETED
+  CANCELLED
+}

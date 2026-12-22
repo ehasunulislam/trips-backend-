@@ -1,0 +1,22 @@
+model Booking {
+  id              String        @id @default(uuid())
+  startDate       DateTime
+  endDate         DateTime
+  totalDays       Int
+  totalAmount     Float
+  pickupLocation  String
+  dropoffLocation String
+  status          BookingStatus @default(PENDING)
+
+  transactionId   String?       @unique
+  paymentStatus   Boolean       @default(false)
+
+  passengerId     String
+  passenger       User          @relation("PassengerBookings", fields: [passengerId], references: [id])
+
+  carId           String
+  car             Car           @relation(fields: [carId], references: [id])
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}

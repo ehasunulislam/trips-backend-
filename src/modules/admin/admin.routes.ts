@@ -12,4 +12,12 @@ router.get(
   UserController.getAllUsers
 );
 
+/* get my profile route */
+router.get(
+  "/me",
+  authMiddleware.auth(UserRole.ADMIN, UserRole.DRIVER, UserRole.PASSENGER),
+  UserController.getMyProfile
+);
+
+
 export const AdminRoutes = router;

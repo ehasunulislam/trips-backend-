@@ -1,6 +1,7 @@
 import httpStatus from "http-status";
 import { UserRole, UserStatus } from "../../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
+import { AppError } from "../../utils/AppError";
 
 /* get all users functionality */
 const getAllUsers = async (query: { role?: UserRole; status?: UserStatus }) => {
@@ -34,10 +35,33 @@ const getAllUsers = async (query: { role?: UserRole; status?: UserStatus }) => {
 };
 
 
+/* get my profile */
+const getMyProfile = async (userId: string) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      status: true,
+      emailVerified: true,
+      createdAt: true,
+      updatedAt: true,
+    },
+  });
+
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found");
+  }
+
+  return user;
+};
+
 
 export const UserService = {
   getAllUsers,
-//   getMyProfile,
+  getMyProfile,
 //   updateUserStatus,
 //   updateUserRole,
 };

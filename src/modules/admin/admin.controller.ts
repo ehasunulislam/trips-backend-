@@ -21,9 +21,21 @@ const getAllUsers = catchAsync(async (req: Request, res: Response, next: NextFun
 });
 
 
+/* get my profile */
+const getMyProfile = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  const result = await UserService.getMyProfile(req.user!.id);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Profile retrieved successfully",
+    data: result,
+  });
+});
+
 export const UserController = {
   getAllUsers,
-//   getMyProfile,
+  getMyProfile,
 //   updateUserStatus,
 //   updateUserRole,
 };

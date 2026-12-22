@@ -1,7 +1,7 @@
 import  httpStatus  from 'http-status';
 import bcrypt from "bcryptjs";
 import { prisma } from "../../lib/prisma";
-import { ILoginUser, IRegisterUser, IVerifiedEmail } from "./auth.interface";
+import { IForgotPassword, ILoginUser, IRegisterUser, IResetPassword, IVerifiedEmail } from "./auth.interface";
 import jwt, { Secret, SignOptions } from "jsonwebtoken";
 import configur from "../../config/configur";
 import { AppError } from '../../utils/AppError';
@@ -243,8 +243,122 @@ const loginUser = async (payload: ILoginUser) => {
 };
 
 
+/* forgot password OTP functionality */
+const forgotPassword = async (emailInput: string) => {
+  const email = emailInput.trim().toLowerCase();
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+  });
+
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "No account found with this email");
+  }
+
+  if (user.status === UserStatus.BLOCKED) {
+    throw new AppError(httpStatus.FORBIDDEN, "Your account is blocked. Please contact support.");
+  }
+
+  if (!user.password) {
+    throw new AppError(
+      httpStatus.BAD_REQUEST,
+      "This account uses Google Sign-In. Password reset is not applicable."
+    );
+  }
+
+  const otp = crypto.randomInt(100000, 999999).toString();
+  const otpKey = `forgot-otp:${email}`;
+
+  await redisClient.set(otpKey, otp, { EX: 300 });
+
+  const templatePath = path.join(process.cwd(), "/src/template/forgot-password-otp.ejs");
+  const html = await ejs.renderFile(templatePath, {
+    name: user.name,
+    otp,
+  });
+
+  await transporter.sendMail({
+    from: configur.email_sender,
+    to: email,
+    subject: "Password Reset OTP - DriveEase",
+    html,
+  });
+
+  return {
+    email,
+    message: "Password reset OTP sent to your email.",
+  };
+};
+
+
+/* match the otp for the reset password functionality */ 
+const verifyForgotPasswordOtp = async (payload: IForgotPassword) => {
+  const email = payload.email.trim().toLowerCase();
+  const otp = payload.otp.trim();
+
+  const otpKey = `forgot-otp:${email}`;
+  const redisOtp = await redisClient.get(otpKey);
+
+  if (!redisOtp) {
+    throw new AppError(httpStatus.NOT_FOUND, "OTP expired or not found");
+  }
+
+  if (redisOtp !== otp) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Invalid OTP");
+  }
+
+  await redisClient.del(otpKey);
+  await redisClient.set(`forgot-verified:${email}`, "true", { EX: 300 });
+
+  return {
+    email,
+    verified: true,
+    message: "OTP verified successfully. You can now reset your password.",
+  };
+}
+
+
+/* Reset Password  functionality */
+const resetPass = async(payload: IResetPassword) => {
+  const email = payload.email.trim().toLowerCase();
+  const { newPassword, confirmPassword } = payload;
+
+  if (newPassword !== confirmPassword) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Passwords do not match");
+  }
+
+  const verifiedKey = `forgot-verified:${email}`;
+  const isVerified = await redisClient.get(verifiedKey);
+
+  if (!isVerified) {
+    throw new AppError(
+      httpStatus.UNAUTHORIZED,
+      "OTP verification required or session expired. Please try again."
+    );
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 12);
+
+  await prisma.user.update({
+    where: { email },
+    data: {
+      password: hashedPassword,
+      needPasswordChage: false,
+    },
+  });
+
+  await redisClient.del(verifiedKey);
+
+  return {
+    message: "Password reset successfully. You can now log in with your new password.",
+  };
+}
+
 export const AuthService = {
   registerUser,
   verificationUser,
-  loginUser
+  loginUser,
+  forgotPassword,
+  verifyForgotPasswordOtp,
+  resetPass
 };

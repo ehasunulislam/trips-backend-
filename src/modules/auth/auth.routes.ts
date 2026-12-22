@@ -26,4 +26,25 @@ router.post(
   AuthController.loginUser
 );
 
+/* forgot password */
+router.post(
+  "/forgot-password",
+  validatedSchema(AuthValidation.forgotPasswordSchema),
+  AuthController.forgotPassword
+);
+
+/* verify otp for reset password */
+router.post(
+  "/verify-forgot-otp",
+  validatedSchema(AuthValidation.verifyForgotOtpSchema),
+  AuthController.verifyForgotPasswordOtp
+);
+
+/* reset password */
+router.post(
+  "/reset-password",
+  validatedSchema(AuthValidation.resetPasswordSchema),
+  AuthController.resetPassword
+);
+
 export const AuthRoutes = router;

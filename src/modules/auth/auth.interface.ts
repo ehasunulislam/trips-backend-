@@ -15,3 +15,14 @@ export interface IVerifiedEmail {
   email: string;
   otp: string;
 }
+
+export interface IForgotPassword {
+  email: string;
+  otp: string;
+}
+
+export interface IResetPassword {
+  email: string;
+  newPassword: string;
+  confirmPassword: string;
+}

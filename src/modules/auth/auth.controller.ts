@@ -78,8 +78,49 @@ const loginUser = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* forgot password OTP functionality */
+const forgotPassword = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthService.forgotPassword(req.body.email);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: result.message,
+    data: { email: result.email },
+  });
+});
+
+
+/* match the otp for the reset password functionality */  
+const verifyForgotPasswordOtp = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthService.verifyForgotPasswordOtp(req.body);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: result.message,
+    data: result,
+  });
+});
+
+
+/* Reset Password  functionality */
+const resetPassword = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthService.resetPass(req.body);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: result.message,
+    data: null,
+  });
+});
+
 export const AuthController = {
   registerUser,
   verifyEmail,
-  loginUser
+  loginUser,
+  forgotPassword,
+  verifyForgotPasswordOtp,
+  resetPassword
 };

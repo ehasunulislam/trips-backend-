@@ -15,6 +15,12 @@ const registerValidationSchema = z
   });
 
 
+/* verification schema */
+const verifyOtpValidationSchema = z.object({
+  email: z.string().email("Invalid email address"),
+  otp: z.string().length(6, "OTP must be 6 digits"),
+});
+
 /* login schema */
 const loginValidationSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -23,5 +29,6 @@ const loginValidationSchema = z.object({
 
 export const AuthValidation = {
   registerValidationSchema,
+  verifyOtpValidationSchema,
   loginValidationSchema
 };

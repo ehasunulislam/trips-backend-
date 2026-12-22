@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to DriveEase Car Rental</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f9;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333333;
+    }
+    .email-wrapper {
+      width: 100%;
+      padding: 30px 15px;
+      box-sizing: border-box;
+    }
+    .email-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      padding: 32px 24px;
+      text-align: center;
+      color: #ffffff;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 0.5px;
+    }
+    .header p {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+    .content {
+      padding: 32px 28px;
+      line-height: 1.6;
+    }
+    .content h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #0f172a;
+    }
+    .content p {
+      font-size: 15px;
+      color: #475569;
+      margin-bottom: 18px;
+    }
+    .features-box {
+      background-color: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 16px 20px;
+      border-radius: 6px;
+      margin: 22px 0;
+    }
+    .features-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #334155;
+      font-size: 14px;
+    }
+    .features-box li {
+      margin-bottom: 8px;
+    }
+    .features-box li:last-child {
+      margin-bottom: 0;
+    }
+    .btn-container {
+      text-align: center;
+      margin: 28px 0 10px;
+    }
+    .btn {
+      display: inline-block;
+      background-color: #2563eb;
+      color: #ffffff !important;
+      text-decoration: none;
+      padding: 12px 28px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .footer {
+      background-color: #f1f5f9;
+      padding: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="email-wrapper">
+    <div class="email-container">
+      <!-- Header -->
+      <div class="header">
+        <h1>🚗 DriveEase Car Rental</h1>
+        <p>Reliable Rides, Anytime, Anywhere</p>
+      </div>
+
+      <!-- Body Content -->
+      <div class="content">
+        <h2>Welcome aboard, <%= name %>! 🎉</h2>
+        <p>
+          Thank you for verifying your email and joining <strong>DriveEase Car Rental</strong>. Your account is now active and ready to use.
+        </p>
+
+        <div class="features-box">
+          <ul>
+            <li><strong>Passengers:</strong> Browse available cars, book rides instantly, and pay securely online.</li>
+            <li><strong>Drivers:</strong> Once approved by our admin team, list your vehicles and manage ride requests effortlessly.</li>
+            <li><strong>24/7 Tracking:</strong> Track your booking status and payment history right from your dashboard.</li>
+          </ul>
+        </div>
+
+        <p>
+          Ready to hit the road? Click the button below to explore your dashboard and get started.
+        </p>
+
+        <div class="btn-container">
+          <a href="<%= typeof dashboardUrl !== 'undefined' ? dashboardUrl : 'http://localhost:3000/dashboard' %>" class="btn">
+            Go to Dashboard
+          </a>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <p style="margin: 0 0 6px;">Need help? Reply to this email or contact our support team.</p>
+        <p style="margin: 0;">&copy; <%= new Date().getFullYear() %> DriveEase Car Rental. All rights reserved.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

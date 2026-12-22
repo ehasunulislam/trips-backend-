@@ -10,3 +10,8 @@ export interface ILoginUser {
   email: string;
   password: string;
 }
+
+export interface IVerifiedEmail {
+  email: string;
+  otp: string;
+}

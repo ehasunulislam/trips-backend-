@@ -5,8 +5,19 @@ import { AuthValidation } from "./auth.validation";
 
 const router = Router();
 
-/* register */
-router.post("/register", validatedSchema(AuthValidation.registerValidationSchema), AuthController.registerUser);
+/* Register routes with and reids sending OTP */
+router.post("/register", 
+  validatedSchema(AuthValidation.registerValidationSchema), 
+  AuthController.registerUser
+);
+
+
+/* match the OTP and save the data in storage */
+router.post(
+  "/verify-email",
+  validatedSchema(AuthValidation.verifyOtpValidationSchema),
+  AuthController.verifyEmail
+);
 
 /* login */
 router.post(

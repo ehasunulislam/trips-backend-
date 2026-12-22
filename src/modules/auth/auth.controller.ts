@@ -1,19 +1,51 @@
 import { NextFunction, Request, Response } from "express";
 import { AuthService } from "./auth.service";
 import { sendResponse } from "../../utils/sendResponse";
+import { catchAsync } from "../../utils/catchAsync";
+import configur from "../../config/configur";
 
 
-/* register fucntionality */
-const registerUser = async (req: Request, res: Response, next: NextFunction) => {
-    const result = await AuthService.registerUser(req.body);
+/* Register functionality with and reids sending OTP  */
+const registerUser = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  const result = await AuthService.registerUser(req.body);
 
-    sendResponse(res, {
-        statusCode: 201,
-        success: true,
-        message: "User registered successfully",
-        data: result,
-    });
-};
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "OTP sent successfully. Please verify your email.",
+    data: result,
+  });
+});
+
+
+/* match the OTP and save the data in storage */ 
+const verifyEmail = catchAsync(async (req: Request, res: Response) => {
+  const result = await AuthService.verificationUser(req.body);
+  const { accessToken, refreshToken, user } = result;
+
+  res.cookie("aToken", accessToken, {
+    httpOnly: true,
+    secure: configur.node_env === "production",
+    sameSite: "lax",
+  });
+
+  res.cookie("rToken", refreshToken, {
+    httpOnly: true,
+    secure: configur.node_env === "production",
+    sameSite: "lax",
+  });
+
+  sendResponse(res, {
+    statusCode: 201,
+    success: true,
+    message: "Email verified and user registered successfully",
+    data: {
+      user,
+      accessToken,
+      refreshToken,
+    },
+  });
+});
 
 
 /* login functionality */
@@ -34,5 +66,6 @@ const loginUser = async (req: Request, res: Response, next: NextFunction) => {
 
 export const AuthController = {
   registerUser,
+  verifyEmail,
   loginUser
 };

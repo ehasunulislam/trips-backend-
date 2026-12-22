@@ -60,9 +60,25 @@ const getSingleCar = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* get the driver's own cars functionality  */
+const getMyCars = catchAsync(async (req: Request, res: Response) => {
+  const result = await CarService.getMyCars(req.user!.email);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "My cars retrieved successfully",
+    data: result,
+  });
+});
+
+
+
+
+
 export const CarController = {
   upsertDriverProfile,
   createCar,
   getAllCars,
-  getSingleCar
+  getSingleCar,
+  getMyCars
 };

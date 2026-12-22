@@ -189,9 +189,26 @@ const getSingleCar = async (carId: string) => {
 };
 
 
+/* get the driver's own cars functionality  */
+const getMyCars = async (userEmail: string) => {
+  const email = userEmail.trim().toLowerCase();
+
+  return await prisma.car.findMany({
+    where: {
+      owner: {
+        email,
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+};
+
+
+
 export const CarService = {
   upsertDriverProfile,
   createCar,
   getAllCars,
-  getSingleCar
+  getSingleCar,
+  getMyCars
 };

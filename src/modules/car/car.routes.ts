@@ -27,6 +27,15 @@ router.post(
 /* get all cars within search-term route */
 router.get("/get-cars", CarController.getAllCars);
 
+
+/* get the driver's own cars route  */
+router.get(
+  "/my-cars",
+  authMiddleware.auth(UserRole.DRIVER),
+  CarController.getMyCars
+);
+
+
 /* signle car route */
 router.get("/:id", CarController.getSingleCar);
 

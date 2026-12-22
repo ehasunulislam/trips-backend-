@@ -230,11 +230,39 @@ const updateCar = async ( carId: string, user: { email: string; role: UserRole }
 };
 
 
+/* owner can delete the car details fucntioanlity */
+const deleteCar = async (carId: string, user: { email: string; role: UserRole }) => {
+  const car = await prisma.car.findUnique({
+    where: { id: carId },
+    include: {
+      owner: {
+        select: { email: true },
+      },
+    },
+  });
+
+  if (!car) {
+    throw new AppError(httpStatus.NOT_FOUND, "Car not found");
+  }
+
+  if (
+    user.role !== UserRole.ADMIN &&
+    car.owner.email.toLowerCase() !== user.email.trim().toLowerCase()
+  ) {
+    throw new AppError(httpStatus.FORBIDDEN, "You are not authorized to delete this car");
+  }
+
+  await prisma.car.delete({ where: { id: carId } });
+  return null;
+};
+
+
 export const CarService = {
   upsertDriverProfile,
   createCar,
   getAllCars,
   getSingleCar,
   getMyCars,
-  updateCar
+  updateCar,
+  deleteCar
 };

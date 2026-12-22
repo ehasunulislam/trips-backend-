@@ -84,6 +84,17 @@ const updateCar = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* owner can delete the car details fucntioanlity */
+const deleteCar = catchAsync(async (req: Request, res: Response) => {
+  await CarService.deleteCar(req.params.id as string, req.user!);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Car deleted successfully",
+    data: null,
+  });
+});
+
 
 export const CarController = {
   upsertDriverProfile,
@@ -91,5 +102,6 @@ export const CarController = {
   getAllCars,
   getSingleCar,
   getMyCars,
-  updateCar
+  updateCar,
+  deleteCar
 };

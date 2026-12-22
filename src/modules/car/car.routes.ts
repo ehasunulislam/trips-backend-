@@ -45,6 +45,14 @@ router.patch(
 );
 
 
+/* owner can delete the car details route */
+router.delete(
+  "/:id",
+  authMiddleware.auth(UserRole.DRIVER, UserRole.ADMIN),
+  CarController.deleteCar
+);
+
+
 /* signle car route */
 router.get("/:id", CarController.getSingleCar);
 

@@ -1,0 +1,10 @@
+enum UserRole {
+  SuperAdmin
+  Admin
+  User
+}
+
+enum UserStatus {
+  Active
+  Blocked
+}

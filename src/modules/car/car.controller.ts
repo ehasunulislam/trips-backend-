@@ -38,7 +38,7 @@ const createCar = catchAsync(async (req: Request, res: Response) => {
 /* get all cars within search-term */
 const getAllCars = catchAsync(async (req: Request, res: Response) => {
   const result = await CarService.getAllCars(req.query);
-  
+
   sendResponse(res, {
     statusCode: 200,
     success: true,
@@ -48,8 +48,21 @@ const getAllCars = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* signle car details */
+const getSingleCar = catchAsync(async (req: Request, res: Response) => {
+  const result = await CarService.getSingleCar(req.params.id as string);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Car details retrieved successfully",
+    data: result,
+  });
+});
+
+
 export const CarController = {
   upsertDriverProfile,
   createCar,
-  getAllCars
+  getAllCars,
+  getSingleCar
 };

@@ -27,5 +27,7 @@ router.post(
 /* get all cars within search-term route */
 router.get("/get-cars", CarController.getAllCars);
 
+/* signle car route */
+router.get("/:id", CarController.getSingleCar);
 
 export const CarRoutes = router;

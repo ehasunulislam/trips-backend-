@@ -160,8 +160,38 @@ const getAllCars = async (query: ICarFilterQuery) => {
 };
 
 
+/* signle car details */
+const getSingleCar = async (carId: string) => {
+  const car = await prisma.car.findUnique({
+    where: { id: carId },
+    include: {
+      owner: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          driverProfile: {
+            select: {
+              gender: true,
+              experienceYears: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!car) {
+    throw new AppError(httpStatus.NOT_FOUND, "Car not found");
+  }
+
+  return car;
+};
+
+
 export const CarService = {
   upsertDriverProfile,
   createCar,
-  getAllCars
+  getAllCars,
+  getSingleCar
 };

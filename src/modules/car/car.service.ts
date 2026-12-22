@@ -1,5 +1,5 @@
 import httpStatus from "http-status";
-import { ICreateCarPayload, IUpdateDriverProfile } from "./car.interface";
+import { ICarFilterQuery, ICreateCarPayload, IUpdateDriverProfile } from "./car.interface";
 import { prisma } from "../../lib/prisma";
 import { AppError } from "../../utils/AppError";
 import { UserRole, UserStatus } from "../../../generated/prisma/enums";
@@ -73,7 +73,95 @@ const createCar = async (userEmail: string, payload: ICreateCarPayload) => {
 };
 
 
+/* get all cars within search-term */
+const getAllCars = async (query: ICarFilterQuery) => {
+  const {
+    searchTerm,
+    brand,
+    location,
+    color,
+    minPrice,
+    maxPrice,
+    status,
+    sortBy = "createdAt",
+    sortOrder = "desc",
+    page = "1",
+    limit = "10",
+  } = query;
+
+  const pageNum = Math.max(1, Number(page));
+  const limitNum = Math.max(1, Number(limit));
+  const skip = (pageNum - 1) * limitNum;
+
+  const andConditions: any[] = [];
+
+  if (searchTerm) {
+    andConditions.push({
+      OR: [
+        { name: { contains: searchTerm, mode: "insensitive" } },
+        { brand: { contains: searchTerm, mode: "insensitive" } },
+        { model: { contains: searchTerm, mode: "insensitive" } },
+        { location: { contains: searchTerm, mode: "insensitive" } },
+      ],
+    });
+  }
+
+  if (brand) andConditions.push({ brand: { equals: brand, mode: "insensitive" } });
+  if (location) andConditions.push({ location: { contains: location, mode: "insensitive" } });
+  if (color) andConditions.push({ color: { equals: color, mode: "insensitive" } });
+  if (status) andConditions.push({ status });
+
+  if (minPrice || maxPrice) {
+    const priceCondition: any = {};
+    if (minPrice) priceCondition.gte = Number(minPrice);
+    if (maxPrice) priceCondition.lte = Number(maxPrice);
+    andConditions.push({ pricePerDay: priceCondition });
+  }
+
+  const whereCondition = andConditions.length > 0 ? { AND: andConditions } : {};
+
+  const validSortFields = ["pricePerDay", "createdAt", "name", "seats"];
+  const sortField = validSortFields.includes(sortBy) ? sortBy : "createdAt";
+
+  const [cars, total] = await Promise.all([
+    prisma.car.findMany({
+      where: whereCondition,
+      skip,
+      take: limitNum,
+      orderBy: { [sortField]: sortOrder === "asc" ? "asc" : "desc" },
+      include: {
+        owner: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            driverProfile: {
+              select: {
+                gender: true,
+                experienceYears: true,
+              },
+            },
+          },
+        },
+      },
+    }),
+    prisma.car.count({ where: whereCondition }),
+  ]);
+
+  return {
+    meta: {
+      page: pageNum,
+      limit: limitNum,
+      total,
+      totalPages: Math.ceil(total / limitNum),
+    },
+    data: cars,
+  };
+};
+
+
 export const CarService = {
   upsertDriverProfile,
   createCar,
+  getAllCars
 };

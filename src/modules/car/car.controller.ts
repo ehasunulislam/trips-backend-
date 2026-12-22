@@ -21,6 +21,7 @@ const upsertDriverProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
 /* create a new car functionality */
 const createCar = catchAsync(async (req: Request, res: Response) => {
   const result = await CarService.createCar(req.user!.email, req.body);
@@ -34,8 +35,21 @@ const createCar = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* get all cars within search-term */
+const getAllCars = catchAsync(async (req: Request, res: Response) => {
+  const result = await CarService.getAllCars(req.query);
+  
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Cars retrieved successfully",
+    data: result,
+  });
+});
+
 
 export const CarController = {
   upsertDriverProfile,
   createCar,
+  getAllCars
 };

@@ -13,9 +13,8 @@ const createCarSchema = z.object({
   model: z.string().min(1),
   carNumber: z.string().min(3),
   color: z.string().min(2),
-  frontImage: z.string().url("Valid image URL is required"),
-  pricePerDay: z.number().positive(),
-  seats: z.number().int().positive().optional(),
+  pricePerDay: z.coerce.number().positive(),
+  seats: z.coerce.number().int().positive().optional(),
   location: z.string().min(2),
 });
 

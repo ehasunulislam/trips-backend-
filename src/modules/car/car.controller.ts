@@ -4,6 +4,8 @@ import { catchAsync } from "../../utils/catchAsync";
 import { CarService } from "./car.service";
 import { sendResponse } from "../../utils/sendResponse";
 import httpStatus from "http-status";
+import { AppError } from "../../utils/AppError";
+import { uploadImageToCloudinary } from "../../utils/cloudinaryUpload";
 
 
 /* Update the driver Profile with (NID, Licence_Num) */
@@ -24,7 +26,18 @@ const upsertDriverProfile = catchAsync(async (req: Request, res: Response) => {
 
 /* create a new car functionality */
 const createCar = catchAsync(async (req: Request, res: Response) => {
-  const result = await CarService.createCar(req.user!.email, req.body);
+  if (!req.file) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Car front image is required");
+  }
+
+   const imageUrl = await uploadImageToCloudinary(req.file.buffer);
+
+   const carData = {
+    ...req.body,
+    frontImage: imageUrl,
+  };
+
+  const result = await CarService.createCar(req.user!.email, carData);
 
   sendResponse(res, {
     statusCode: 201,

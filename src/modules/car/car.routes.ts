@@ -4,6 +4,7 @@ import { CarController } from "./car.controller";
 import { authMiddleware } from "../middleware/auth.middleware";
 import { UserRole } from "../../../generated/prisma/enums";
 import { validatedSchema } from "../middleware/validateSchema";
+import { upload } from "../../utils/cloudinaryUpload";
 
 const router = express.Router();
 
@@ -20,6 +21,7 @@ router.put(
 router.post(
   "/create-car",
   authMiddleware.auth(UserRole.DRIVER, UserRole.ADMIN),
+  upload.single("frontImage"),
   validatedSchema(CarValidation.createCarSchema),
   CarController.createCar
 );

@@ -21,20 +21,21 @@ const upsertDriverProfile = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// const createCar = catchAsync(async (req: Request, res: Response) => {
-//   const result = await CarService.createCar(req.user!.email, req.body);
+/* create a new car functionality */
+const createCar = catchAsync(async (req: Request, res: Response) => {
+  const result = await CarService.createCar(req.user!.email, req.body);
 
-//   sendResponse(res, {
-//     statusCode: 201,
-//     success: true,
-//     message: "Car added successfully",
-//     data: result,
-//   });
-// });
+  sendResponse(res, {
+    statusCode: 201,
+    success: true,
+    message: "Car added successfully",
+    data: result,
+  });
+});
 
 
 
 export const CarController = {
   upsertDriverProfile,
-//   createCar,
+  createCar,
 };

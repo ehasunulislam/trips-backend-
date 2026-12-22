@@ -29,51 +29,51 @@ const upsertDriverProfile = async (payload: IUpdateDriverProfile) => {
 
 
 /* create a new car functionality */
-// const createCar = async (userEmail: string, payload: ICreateCarPayload) => {
-//   const email = userEmail.trim().toLowerCase();
+const createCar = async (userEmail: string, payload: ICreateCarPayload) => {
+  const email = userEmail.trim().toLowerCase();
 
-//   const user = await prisma.user.findUnique({
-//     where: { email },
-//     include: { driverProfile: true },
-//   });
+  const user = await prisma.user.findUnique({
+    where: { email },
+    include: { driverProfile: true },
+  });
 
-//   if (!user) {
-//     throw new AppError(httpStatus.NOT_FOUND, "User not found");
-//   }
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User not found");
+  }
 
-//   if (user.role === UserRole.DRIVER) {
-//     if (user.status !== UserStatus.ACTIVE) {
-//       throw new AppError(
-//         httpStatus.FORBIDDEN,
-//         "Your driver account is not approved by Admin yet."
-//       );
-//     }
-//     if (!user.driverProfile) {
-//       throw new AppError(
-//         httpStatus.BAD_REQUEST,
-//         "Please complete your driver profile (NID & License) before adding a car."
-//       );
-//     }
-//   }
+  if (user.role === UserRole.DRIVER) {
+    if (user.status !== UserStatus.ACTIVE) {
+      throw new AppError(
+        httpStatus.FORBIDDEN,
+        "Your driver account is not approved by Admin yet."
+      );
+    }
+    if (!user.driverProfile) {
+      throw new AppError(
+        httpStatus.BAD_REQUEST,
+        "Please complete your driver profile (NID & License) before adding a car."
+      );
+    }
+  }
 
-//   const existingCar = await prisma.car.findUnique({
-//     where: { carNumber: payload.carNumber },
-//   });
+  const existingCar = await prisma.car.findUnique({
+    where: { carNumber: payload.carNumber },
+  });
 
-//   if (existingCar) {
-//     throw new AppError(httpStatus.CONFLICT, "A car with this registration number already exists");
-//   }
+  if (existingCar) {
+    throw new AppError(httpStatus.CONFLICT, "A car with this registration number already exists");
+  }
 
-//   return await prisma.car.create({
-//     data: {
-//       ...payload,
-//       ownerId: user.id,
-//     },
-//   });
-// };
+  return await prisma.car.create({
+    data: {
+      ...payload,
+      ownerId: user.id,
+    },
+  });
+};
 
 
 export const CarService = {
   upsertDriverProfile,
-//   createCar,
+  createCar,
 };

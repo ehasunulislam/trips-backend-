@@ -2,7 +2,7 @@ import httpStatus from "http-status";
 import { ICreateBookingPayload } from "./booking.interface";
 import { AppError } from "../../utils/AppError";
 import { prisma } from "../../lib/prisma";
-import { BookingStatus } from "../../../generated/prisma/enums";
+import { BookingStatus, UserRole } from "../../../generated/prisma/enums";
 import { stripe } from "../../lib/stripe";
 import configur from "../../config/configur";
 
@@ -133,8 +133,54 @@ const verifyPayment = async (sessionId: string) => {
 };
 
 
+/* History check with role based functionality */
+const getBookingsByRole = async (user: { email: string; role: UserRole }) => {
+  const email = user.email.trim().toLowerCase();
+
+  // admin process  
+  if (user.role === UserRole.ADMIN) {
+    return await prisma.booking.findMany({
+      include: {
+        car: true,
+        passenger: { select: { id: true, name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+
+  // driver process
+  if (user.role === UserRole.DRIVER) {
+    return await prisma.booking.findMany({
+      where: {
+        car: { owner: { email } },
+      },
+      include: {
+        car: true,
+        passenger: { select: { id: true, name: true, email: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
+  // PASSENGER
+  return await prisma.booking.findMany({
+    where: {
+      passenger: { email },
+    },
+    include: {
+      car: {
+        include: {
+          owner: { select: { name: true, email: true } },
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  });
+};
 
 export const BookingService = {
   createBookingPayment,
-  verifyPayment
+  verifyPayment,
+  getBookingsByRole
 };

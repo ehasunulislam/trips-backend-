@@ -28,8 +28,21 @@ const verifyPayment = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* History check with role based functionality */
+const getMyBookings = catchAsync(async (req: Request, res: Response) => {
+  const result = await BookingService.getBookingsByRole(req.user!);
+  
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Bookings retrieved successfully",
+    data: result,
+  });
+});
+
 
 export const BookingController = {
   createBooking,
-  verifyPayment
+  verifyPayment,
+  getMyBookings
 };

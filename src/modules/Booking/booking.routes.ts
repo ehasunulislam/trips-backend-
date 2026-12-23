@@ -24,5 +24,12 @@ router.post(
   BookingController.verifyPayment
 );
 
+/* Get bookings based on user role (Admin, Driver, or Passenger) */
+router.get(
+  "/get-booking",
+  authMiddleware.auth(UserRole.ADMIN, UserRole.DRIVER, UserRole.PASSENGER),
+  BookingController.getMyBookings
+);
+
 
 export const BookingRoutes = router;

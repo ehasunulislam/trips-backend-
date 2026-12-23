@@ -3,6 +3,8 @@ import { AuthService } from "./auth.service";
 import { sendResponse } from "../../utils/sendResponse";
 import { catchAsync } from "../../utils/catchAsync";
 import configur from "../../config/configur";
+import { redisClient } from "../../lib/redis";
+import httpStatus from "http-status";
 
 
 /* Register functionality with and reids sending OTP  */
@@ -147,6 +149,35 @@ const googleLogin = catchAsync(async (req: Request, res: Response, next: NextFun
 });
 
 
+/* Logout user functionality */
+const logoutUser = catchAsync(async (req: Request, res: Response,  next: NextFunction) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.split(" ")[1] : authHeader;
+
+  if (token) {
+    await redisClient.set(`blacklist:${token}`, "true", { EX: 86400 });
+  }
+
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "none",
+  });
+
+  res.clearCookie("accessToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "none",
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Logged out successfully",
+    data: null,
+  });
+});
+
 
 export const AuthController = {
   registerUser,
@@ -155,5 +186,6 @@ export const AuthController = {
   forgotPassword,
   verifyForgotPasswordOtp,
   resetPassword,
-  googleLogin
+  googleLogin,
+  logoutUser
 };

@@ -32,6 +32,16 @@ router.get(
 );
 
 
+
+/* 5. Dashboard statistics route (Admin, Driver, Passenger Real-time)  */
+router.get(
+  "/dashboard-stats",
+  authMiddleware.auth(UserRole.ADMIN, UserRole.DRIVER, UserRole.PASSENGER),
+  BookingController.getDashboardStats
+);
+
+
+
 /* 4. Booking status update functionality (Driver/Admin: APPROVED/COMPLETED/CANCELLED, Passenger: CANCELLED) */
 router.patch(
   "/:id/status",

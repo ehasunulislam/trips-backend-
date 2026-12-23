@@ -56,9 +56,22 @@ const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+
+/* Dashboard statistics (Admin, Driver, Passenger Real-time)  */
+const getDashboardStats = catchAsync(async (req: Request, res: Response) => {
+  const result = await BookingService.getDashboardStats(req.user!);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Dashboard stats retrieved successfully",
+    data: result,
+  });
+});
+
 export const BookingController = {
   createBooking,
   verifyPayment,
   getMyBookings,
-  updateBookingStatus
+  updateBookingStatus,
+  getDashboardStats
 };

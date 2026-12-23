@@ -219,6 +219,65 @@ const updateBookingStatus = async (
 };
 
 
+/* Dashboard statistics (Admin, Driver, Passenger Real-time)  */
+const getDashboardStats = async (user: { email: string; role: UserRole }) => {
+  const email = user.email.trim().toLowerCase();
+
+  if (user.role === UserRole.ADMIN) {
+    const [totalUsers, totalDrivers, totalCars, totalBookings, revenueAgg] = await Promise.all([
+      prisma.user.count(),
+      prisma.user.count({ where: { role: UserRole.DRIVER } }),
+      prisma.car.count(),
+      prisma.booking.count(),
+      prisma.booking.aggregate({
+        where: { paymentStatus: true },
+        _sum: { totalAmount: true },
+      }),
+    ]);
+
+    return {
+      totalUsers,
+      totalDrivers,
+      totalCars,
+      totalBookings,
+      totalRevenue: revenueAgg._sum.totalAmount || 0,
+    };
+  }
+
+  if (user.role === UserRole.DRIVER) {
+    const [myCars, myBookings, earningsAgg] = await Promise.all([
+      prisma.car.count({ where: { owner: { email } } }),
+      prisma.booking.count({ where: { car: { owner: { email } } } }),
+      prisma.booking.aggregate({
+        where: { car: { owner: { email } }, paymentStatus: true },
+        _sum: { totalAmount: true },
+      }),
+    ]);
+
+    return {
+      myCars,
+      myBookings,
+      totalEarnings: earningsAgg._sum.totalAmount || 0,
+    };
+  }
+
+  // PASSENGER
+  const [totalBookings, completedBookings, spentAgg] = await Promise.all([
+    prisma.booking.count({ where: { passenger: { email } } }),
+    prisma.booking.count({ where: { passenger: { email }, status: BookingStatus.COMPLETED } }),
+    prisma.booking.aggregate({
+      where: { passenger: { email }, paymentStatus: true },
+      _sum: { totalAmount: true },
+    }),
+  ]);
+
+  return {
+    totalBookings,
+    completedBookings,
+    totalSpent: spentAgg._sum.totalAmount || 0,
+  };
+};
+
 
 
 
@@ -226,5 +285,6 @@ export const BookingService = {
   createBookingPayment,
   verifyPayment,
   getBookingsByRole,
-  updateBookingStatus
+  updateBookingStatus,
+  getDashboardStats
 };

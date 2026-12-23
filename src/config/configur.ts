@@ -11,6 +11,7 @@ export default {
     port: process.env.PORT,
     databaseUrl: process.env.DATABASE_URL,
     app_url: process.env.APP_URL,
+	client_url: process.env.CLIENT_URL,
     
     jwt_access_secret: process.env.JWT_ACCESS_SECRET!,
 	jwt_refresh_secret: process.env.JWT_REFRESH_SECRET!,
@@ -31,4 +32,7 @@ export default {
 	cloudinary_cloud_name: process.env.CLOUDINARY_CLOUD_NAME!,
 	cloudinary_api_key: process.env.CLOUDINARY_API_KEY!,
 	cloudinary_api_secret: process.env.CLOUDINARY_API_SECRET!,
+
+	stripe_secret_key: process.env.STRIPE_SECRET_KEY!,
+	stripe_publish_key: process.env.STRIPE_PUBLISH_KEY!,
 }

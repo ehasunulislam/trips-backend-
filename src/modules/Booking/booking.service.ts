@@ -179,8 +179,52 @@ const getBookingsByRole = async (user: { email: string; role: UserRole }) => {
   });
 };
 
+
+/* Booking status update functionality (Driver/Admin: APPROVED/COMPLETED/CANCELLED, Passenger: CANCELLED) */
+const updateBookingStatus = async (
+  bookingId: string,
+  user: { email: string; role: UserRole },
+  status: BookingStatus
+) => {
+  const booking = await prisma.booking.findUnique({
+    where: { id: bookingId },
+    include: {
+      car: { include: { owner: true } },
+      passenger: true,
+    },
+  });
+
+  if (!booking) {
+    throw new AppError(httpStatus.NOT_FOUND, "Booking not found");
+  }
+
+  const email = user.email.trim().toLowerCase();
+
+  // passenger can cancel booking when it's pending
+  if (user.role === UserRole.PASSENGER) {
+    if (booking.passenger.email.toLowerCase() !== email || status !== BookingStatus.CANCELLED) {
+      throw new AppError(httpStatus.FORBIDDEN, "You can only cancel your own booking");
+    }
+  }
+
+  // Driver update the their own car status 
+  if (user.role === UserRole.DRIVER && booking.car.owner.email.toLowerCase() !== email) {
+    throw new AppError(httpStatus.FORBIDDEN, "You are not authorized for this booking");
+  }
+
+  return await prisma.booking.update({
+    where: { id: bookingId },
+    data: { status },
+  });
+};
+
+
+
+
+
 export const BookingService = {
   createBookingPayment,
   verifyPayment,
-  getBookingsByRole
+  getBookingsByRole,
+  updateBookingStatus
 };

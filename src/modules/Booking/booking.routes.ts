@@ -24,12 +24,22 @@ router.post(
   BookingController.verifyPayment
 );
 
-/* Get bookings based on user role (Admin, Driver, or Passenger) */
+/* History check with role based route (Admin, Driver, or Passenger) */
 router.get(
   "/get-booking",
   authMiddleware.auth(UserRole.ADMIN, UserRole.DRIVER, UserRole.PASSENGER),
   BookingController.getMyBookings
 );
+
+
+/* 4. Booking status update functionality (Driver/Admin: APPROVED/COMPLETED/CANCELLED, Passenger: CANCELLED) */
+router.patch(
+  "/:id/status",
+  authMiddleware.auth(UserRole.ADMIN, UserRole.DRIVER, UserRole.PASSENGER),
+  validatedSchema(BookingValidation.updateBookingStatusSchema),
+  BookingController.updateBookingStatus
+);
+
 
 
 export const BookingRoutes = router;

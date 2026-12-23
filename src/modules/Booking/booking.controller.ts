@@ -31,7 +31,7 @@ const verifyPayment = catchAsync(async (req: Request, res: Response) => {
 /* History check with role based functionality */
 const getMyBookings = catchAsync(async (req: Request, res: Response) => {
   const result = await BookingService.getBookingsByRole(req.user!);
-  
+
   sendResponse(res, {
     statusCode: 200,
     success: true,
@@ -41,8 +41,24 @@ const getMyBookings = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* Booking status update functionality (Driver/Admin: APPROVED/COMPLETED/CANCELLED, Passenger: CANCELLED) */
+const updateBookingStatus = catchAsync(async (req: Request, res: Response) => {
+  const result = await BookingService.updateBookingStatus(
+    req.params.id as string,
+    req.user!,
+    req.body.status
+  );
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: `Booking status updated to ${req.body.status}`,
+    data: result,
+  });
+});
+
 export const BookingController = {
   createBooking,
   verifyPayment,
-  getMyBookings
+  getMyBookings,
+  updateBookingStatus
 };

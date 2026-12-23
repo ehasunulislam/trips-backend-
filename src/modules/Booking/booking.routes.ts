@@ -16,4 +16,13 @@ router.post(
 );
 
 
+/* verify the payment route */
+router.post(
+  "/verify-payment",
+  authMiddleware.auth(UserRole.PASSENGER, UserRole.ADMIN),
+  validatedSchema(BookingValidation.verifyPaymentSchema),
+  BookingController.verifyPayment
+);
+
+
 export const BookingRoutes = router;

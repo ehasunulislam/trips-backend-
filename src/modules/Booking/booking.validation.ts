@@ -9,6 +9,16 @@ const createBookingSchema = z.object({
 });
 
 
+const verifyPaymentSchema = z.object({
+  sessionId: z.string().min(1, "Stripe session ID is required"),
+});
+
+const updateBookingStatusSchema = z.object({
+  status: z.enum(["PENDING", "PAID", "APPROVED", "COMPLETED", "CANCELLED"]),
+});
+
 export const BookingValidation = {
   createBookingSchema,
+  verifyPaymentSchema,
+  updateBookingStatusSchema,
 };

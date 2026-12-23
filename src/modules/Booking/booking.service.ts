@@ -80,7 +80,7 @@ const createBookingPayment = async(userEmail: string, payload: ICreateBookingPay
         line_items: [
         {
             price_data: {
-            currency: "usd",
+            currency: "bdt", 
             product_data: {
                 name: `${car.name} (${car.brand} ${car.model})`,
                 description: `Rental for ${totalDays} day(s) | Pickup: ${payload.pickupLocation}`,
@@ -104,7 +104,37 @@ const createBookingPayment = async(userEmail: string, payload: ICreateBookingPay
 }
 
 
+/* verify the payment functioanlity */
+const verifyPayment = async (sessionId: string) => {
+  const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+  if (session.payment_status !== "paid") {
+    throw new AppError(httpStatus.BAD_REQUEST, "Payment is not completed yet");
+  }
+
+  const bookingId = session.metadata?.bookingId;
+  if (!bookingId) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Invalid payment session metadata");
+  }
+
+  const updatedBooking = await prisma.booking.update({
+    where: { id: bookingId },
+    data: {
+      status: BookingStatus.PAID,
+      paymentStatus: true,
+      transactionId: (session.payment_intent as string) || session.id,
+    },
+    include: {
+      car: true,
+    },
+  });
+
+  return updatedBooking;
+};
+
+
 
 export const BookingService = {
   createBookingPayment,
+  verifyPayment
 };

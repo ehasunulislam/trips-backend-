@@ -16,7 +16,20 @@ const createBooking = catchAsync(async (req: Request, res: Response) => {
 });
 
 
+/* verify the payment functioanlity */
+const verifyPayment = catchAsync(async (req: Request, res: Response) => {
+  const result = await BookingService.verifyPayment(req.body.sessionId);
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Payment verified and booking confirmed!",
+    data: result,
+  });
+});
+
+
 
 export const BookingController = {
   createBooking,
+  verifyPayment
 };

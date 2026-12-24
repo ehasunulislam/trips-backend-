@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const updateStatusSchema = z.object({
   email: z.string().email("Invalid email address").trim().toLowerCase(),
-  status: z.enum(["ACTIVE", "BLOCKED", "PENDING"]), // আপনার Prisma UserStatus অনুযায়ী
+  status: z.enum(["ACTIVE", "BLOCKED", "PENDING"]),
 });
 
 
